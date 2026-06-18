@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube 视频内嵌预览</title>
+    <style>
+        /* 基础样式复位 */
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+            position: relative;
+            background: #0b0f19; /* 深色底色 */
+        }
+
+        /* 静态流体背景组件 */
+        .fluid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.45;
+        }
+
+        /* 自适应 5 彩流体圆圈分布位置 */
+        .circle-1 {
+            width: max(45vw, 45vh);
+            height: max(45vw, 45vh);
+            background: #10b981; /* 翡翠绿 */
+            top: -12%;
+            left: -12%;
+        }
+
+        .circle-2 {
+            width: max(48vw, 48vh);
+            height: max(48vw, 48vh);
+            background: #8b5cf6; /* 紫罗兰 */
+            top: -15%;
+            right: -10%;
+        }
+
+        .circle-3 {
+            width: max(42vw, 42vh);
+            height: max(42vw, 42vh);
+            background: #f43f5e; /* 洋红 */
+            bottom: -10%;
+            left: -8%;
+        }
+
+        .circle-4 {
+            width: max(46vw, 46vh);
+            height: max(46vw, 46vh);
+            background: #eab308; /* 橘黄 */
+            bottom: -12%;
+            right: -8%;
+        }
+
+        .circle-5 {
+            width: max(35vw, 35vh);
+            height: max(35vw, 35vh);
+            background: #0ea5e9; /* 海蓝 */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* 毛玻璃悬浮容器样式 */
+        .video-box {
+            width: 100%;
+            max-width: 720px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            z-index: 2;
+        }
+
+        /* 16:9 标准视频比例容器，防止塌陷 */
+        .iframe-container {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            position: relative;
+            background: #000;
+        }
+
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="fluid-bg">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+        <div class="circle circle-4"></div>
+        <div class="circle circle-5"></div>
+    </div>
+
+    <div class="video-box">
+        <div class="iframe-container">
+            <iframe 
+                src="https://www.youtube.com/embed/697n621YQJA" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+
+</body>
+</html>
