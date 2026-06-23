@@ -3,116 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube 视频内嵌预览</title>
+    <title>TED-Ed 动态全量纯净独享版</title>
     <style>
         /* 基础样式复位 */
-        * {
-            box-sizing: border-box;
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; padding: 24px; display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            overflow: hidden; position: relative; background: #0b0f19; 
         }
+
+        /* 静态流体背景组件 (严格遵循五彩 max(vw,vh) 规范) */
+        .fluid-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: 1; pointer-events: none; }
+        .circle { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.45; }
+        .circle-1 { width: max(45vw, 45vh); height: max(45vw, 45vh); background: #10b981; top: -12%; left: -12%; } /* 翡翠绿 */
+        .circle-2 { width: max(48vw, 48vh); height: max(48vw, 48vh); background: #8b5cf6; top: -15%; right: -10%; } /* 紫罗兰 */
+        .circle-3 { width: max(42vw, 42vh); height: max(42vw, 42vh); background: #f43f5e; bottom: -10%; left: -8%; } /* 洋红 */
+        .circle-4 { width: max(46vw, 46vh); height: max(46vw, 46vh); background: #eab308; bottom: -12%; right: -8%; } /* 橘黄 */
+        .circle-5 { width: max(35vw, 35vh); height: max(35vw, 35vh); background: #0ea5e9; top: 50%; left: 50%; transform: translate(-50%, -50%); } /* 海蓝 */
+
+        /* 毛玻璃双栏大容器 */
+        .main-container { 
+            width: 100%; max-width: 1200px; height: 80vh; min-height: 550px; 
+            background: rgba(255, 255, 255, 0.06); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); 
+            border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; overflow: hidden; 
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6); z-index: 2; display: flex; 
+        }
+
+        /* 左侧边栏 */
+        .playlist-sidebar { width: 350px; min-width: 300px; background: rgba(0, 0, 0, 0.35); border-right: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+        .sidebar-header h2 { margin: 0; font-size: 1.1rem; color: #fff; font-weight: 600; }
+        .sidebar-header p { margin: 6px 0 0 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.4); }
+
+        /* 动态列表区 */
+        .video-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .video-list::-webkit-scrollbar { width: 6px; }
+        .video-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
+
+        /* 加载状态动画 */
+        .loading-status { padding: 30px 20px; text-align: center; color: rgba(255,255,255,0.6); font-size: 0.85rem; line-height: 1.6; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* 单个视频卡片 */
+        .video-item { display: flex; gap: 12px; padding: 10px; margin-bottom: 8px; border-radius: 10px; cursor: pointer; transition: all 0.2s ease; background: rgba(255, 255, 255, 0.02); border: 1px solid transparent; }
+        .video-item:hover { background: rgba(255, 255, 255, 0.08); }
+        .video-item.active { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.2); }
         
-        body {
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            overflow: hidden;
-            position: relative;
-            background: #0b0f19; /* 深色底色 */
-        }
+        .thumb-box { width: 100px; height: 56px; position: relative; border-radius: 6px; overflow: hidden; background: #111; flex-shrink: 0; }
+        .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .video-info { display: flex; flex-direction: column; justify-content: center; }
+        .video-title { font-size: 0.85rem; color: #e2e8f0; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
 
-        /* 静态流体背景组件 */
-        .fluid-bg {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        .circle {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.45;
-        }
-
-        /* 自适应 5 彩流体圆圈分布位置 */
-        .circle-1 {
-            width: max(45vw, 45vh);
-            height: max(45vw, 45vh);
-            background: #10b981; /* 翡翠绿 */
-            top: -12%;
-            left: -12%;
-        }
-
-        .circle-2 {
-            width: max(48vw, 48vh);
-            height: max(48vw, 48vh);
-            background: #8b5cf6; /* 紫罗兰 */
-            top: -15%;
-            right: -10%;
-        }
-
-        .circle-3 {
-            width: max(42vw, 42vh);
-            height: max(42vw, 42vh);
-            background: #f43f5e; /* 洋红 */
-            bottom: -10%;
-            left: -8%;
-        }
-
-        .circle-4 {
-            width: max(46vw, 46vh);
-            height: max(46vw, 46vh);
-            background: #eab308; /* 橘黄 */
-            bottom: -12%;
-            right: -8%;
-        }
-
-        .circle-5 {
-            width: max(35vw, 35vh);
-            height: max(35vw, 35vh);
-            background: #0ea5e9; /* 海蓝 */
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        /* 毛玻璃悬浮容器样式 */
-        .video-box {
-            width: 100%;
-            max-width: 720px;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            z-index: 2;
-        }
-
-        /* 16:9 标准视频比例容器，防止塌陷 */
-        .iframe-container {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            position: relative;
-            background: #000;
-        }
-
-        iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
+        /* 右侧主播放器 */
+        .player-area { flex: 1; background: #000; position: relative; display: flex; align-items: center; justify-content: center; }
+        .video-wrapper { width: 100%; height: 100%; position: relative; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+        
+        /* 响应式降级 */
+        @media (max-width: 768px) {
+            body { padding: 12px; overflow: auto; }
+            .main-container { flex-direction: column; height: auto; }
+            .player-area { aspect-ratio: 16 / 9; flex: none; height: auto; }
+            .playlist-sidebar { width: 100%; height: 350px; border-right: none; border-top: 1px solid rgba(255, 255, 255, 0.08); }
         }
     </style>
 </head>
@@ -126,15 +80,140 @@
         <div class="circle circle-5"></div>
     </div>
 
-    <div class="video-box">
-        <div class="iframe-container">
-            <iframe 
-                src="https://www.youtube.com/embed/697n621YQJA" 
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                allowfullscreen>
-            </iframe>
+    <div class="main-container">
+        <div class="playlist-sidebar">
+            <div class="sidebar-header">
+                <h2>TED-Ed 合集列表</h2>
+                <p id="videoCount">正在接驳数据源...</p>
+            </div>
+            <div class="video-list" id="videoList">
+                <div class="loading-status">
+                    正在绕过本地跨域限制...<br>尝试从公开 API 动态拉取几十条真实合集数据...<br>请稍候。
+                </div>
+            </div>
+        </div>
+
+        <div class="player-area">
+            <div class="video-wrapper">
+                <iframe id="mainPlayer" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
         </div>
     </div>
 
+    <script>
+        const PLAYLIST_ID = 'PLJicmE8fK0EhVa0WT8BnaTjdsuQrk2Jro';
+        const videoListContainer = document.getElementById('videoList');
+        const mainPlayer = document.getElementById('mainPlayer');
+        const videoCountText = document.getElementById('videoCount');
+
+        // 核心黑科技：多节点代理拉取引擎
+        async function fetchYouTubePlaylist() {
+            // 方案A：调用免费的 Invidious API 节点，并套上一层 AllOrigins 代理解决本地 HTML 的跨域拦截
+            const invidiousNodes = [
+                'https://vid.puffyan.us/api/v1/playlists/',
+                'https://inv.nadeko.net/api/v1/playlists/',
+                'https://invidious.nerdvpn.de/api/v1/playlists/'
+            ];
+
+            for (let node of invidiousNodes) {
+                try {
+                    const apiUrl = node + PLAYLIST_ID;
+                    const proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(apiUrl);
+                    
+                    const response = await fetch(proxyUrl);
+                    const wrapper = await response.json();
+                    const data = JSON.parse(wrapper.contents);
+                    
+                    if (data && data.videos && data.videos.length > 0) {
+                        return data.videos.map(v => ({
+                            id: v.videoId,
+                            title: v.title,
+                            // 优先取高清缩略图，没有的话回退到 YouTube 官方标准画质图
+                            thumb: v.videoThumbnails && v.videoThumbnails.length > 0 ? v.videoThumbnails[0].url : `https://img.youtube.com/vi/${v.videoId}/mqdefault.jpg`
+                        }));
+                    }
+                } catch (e) {
+                    console.warn('节点抓取失败，自动无缝切换下一个节点: ', node);
+                }
+            }
+
+            // 方案B：极端情况下代理节点全挂，使用官方 RSS 解析 API 作为最终兜底（最多获取最新更新的 15 集）
+            try {
+                const rssUrl = `https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.youtube.com%2Ffeeds%2Fvideos.xml%3Fplaylist_id%3D${PLAYLIST_ID}`;
+                const response = await fetch(rssUrl);
+                const data = await response.json();
+                
+                if (data && data.items) {
+                    return data.items.map(item => {
+                        const vid = item.link.split('v=')[1];
+                        return {
+                            id: vid,
+                            title: item.title,
+                            thumb: `https://img.youtube.com/vi/${vid}/mqdefault.jpg`
+                        };
+                    });
+                }
+            } catch (e) {
+                console.error('所有拉取方案均网络超时');
+            }
+
+            return [];
+        }
+
+        async function init() {
+            const videos = await fetchYouTubePlaylist();
+            
+            if (videos.length === 0) {
+                videoListContainer.innerHTML = '<div class="loading-status" style="color: #f43f5e;">数据拉取失败<br>可能代理被墙或合集 ID 无效。</div>';
+                videoCountText.innerText = '加载失败';
+                return;
+            }
+
+            // 抓取成功，清空加载动画开始渲染 DOM
+            videoListContainer.innerHTML = '';
+            videoCountText.innerText = `已拉取 ${videos.length} 集内容`;
+
+            // 【关键修复】直接从抓取到的真实数组里取第一个视频，扔进播放器！并关闭默认自动播放避免吵人
+            loadVideo(videos[0].id, false);
+
+            videos.forEach((video, index) => {
+                const item = document.createElement('div');
+                item.className = 'video-item';
+                // 默认点亮第一集
+                if (index === 0) item.classList.add('active');
+                
+                item.innerHTML = `
+                    <div class="thumb-box">
+                        <img src="${video.thumb}" alt="封面">
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">${video.title}</div>
+                    </div>
+                `;
+
+                // 点击交互
+                item.addEventListener('click', () => {
+                    document.querySelectorAll('.video-item').forEach(el => el.classList.remove('active'));
+                    item.classList.add('active');
+                    // 点击列表后自动开始播放
+                    loadVideo(video.id, true);
+                });
+
+                videoListContainer.appendChild(item);
+            });
+        }
+
+        // 核心注入函数：保持纯净模式不变
+        function loadVideo(id, autoPlay = true) {
+            const autoParam = autoPlay ? '&autoplay=1' : '';
+            // 💡 提示：因跨域安全限制(CORS)，浏览器禁止 JS 直接拦截 iframe 内嵌的字幕 DOM 点击事件。
+            // 已为您通过参数 (cc_load_policy=1&cc_lang_pref=en) 强制默认开启原生英文 CC 字幕。
+            // 在平板上观看时，建议直接使用设备的系统级屏幕识取功能（如长按屏幕提取文字，或使用 S Pen 的悬停翻译/智能多截图）来实现划词复制。
+            mainPlayer.src = `https://www.youtube-nocookie.com/embed/${id}?controls=1&rel=0&iv_load_policy=3&modestbranding=1&cc_load_policy=1&cc_lang_pref=en${autoParam}`;
+        }
+
+        // 起飞
+        init();
+    </script>
 </body>
 </html>
